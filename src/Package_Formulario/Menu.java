@@ -57,7 +57,6 @@ public class Menu extends javax.swing.JFrame {
         initComponents();
         this.setLocationRelativeTo(null);
         content.setLayout(new java.awt.BorderLayout());
-
     }
 
     private void mostrarPanel(javax.swing.JPanel p) {

@@ -8,7 +8,12 @@ import Package_Clases.GestorColas;
 import Package_Clases.Paciente;
 import Package_Clases.HistoriaClinica;
 import Package_Clases.DatosPacienteCSV;
+import java.awt.Color;
 import javax.swing.JOptionPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.BorderFactory;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.JLabel;
 
 public class Triaje extends javax.swing.JFrame {
 
@@ -39,6 +44,81 @@ public class Triaje extends javax.swing.JFrame {
         }
     }
 
+   private void personalizarTabla() {
+
+        // ==========================================
+        // 1. TABLA (Cuerpo)
+        // ==========================================
+        // Centralizamos todos los estilos visuales en FlatLaf
+        jTable1.putClientProperty("FlatLaf.style",
+                "rowHeight:48;"
+                + "showVerticalLines:true;"
+                + "showHorizontalLines:true;"
+                + "intercellSpacing:1,0;"
+                + "gridColor:#E5E7EB;"
+                + "selectionBackground:#E8F1FF;"
+                + "selectionForeground:#1F2937;"
+                + "selectionInactiveBackground:#E8F1FF;"
+                + "selectionInactiveForeground:#1F2937;"
+                + "font:14 'Segoe UI';");
+
+        // Configuraciones lógicas (Comportamiento de Java)
+        jTable1.setFillsViewportHeight(true);
+        jTable1.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        // jTable1.setRowHeight(48); // ELIMINADO: Ya está definido en FlatLaf
+        // jTable1.setBackground y setOpaque // ELIMINADO: FlatLaf ya lo gestiona por defecto
+
+        // ==========================================
+        // 2. ENCABEZADO (Header)
+        // ==========================================
+        jTable1.getTableHeader().putClientProperty("FlatLaf.style",
+                "height:45;"
+                + "background:#F8F9FA;"
+                + "foreground:#000000;"
+                + "font:bold 14 'Segoe UI';"
+                + "separatorColor:#E3E6EB;"
+                + "bottomSeparatorColor:#E3E6EB;");
+
+        jTable1.getTableHeader().setReorderingAllowed(false);
+        jTable1.getTableHeader().setResizingAllowed(false);
+
+        // ==========================================
+        // 3. PANEL CONTENEDOR (Bordes redondeados)
+        // ==========================================
+        subPanelTable.putClientProperty("FlatLaf.style",
+                "arc:20;"
+                + "background:#FFFFFF;"
+                + "border:1,1,1,1,#D9E2F2");
+
+        // ==========================================
+        // 4. SCROLLPANE (Limpieza de bordes)
+        // ==========================================
+        jScrollPane1.setBorder(BorderFactory.createEmptyBorder());
+        jScrollPane1.setOpaque(false);
+        jScrollPane1.getViewport().setOpaque(false);
+        // ELIMINADO: setBackground(Color.WHITE). Si le dices que sea Opaque(false) [transparente], 
+        // asignarle un color de fondo es redundante porque Java lo ignora.
+
+        // ==========================================
+        // 5. ANCHO DE COLUMNAS Y ALINEACIÓN
+        // ==========================================
+        if (jTable1.getColumnCount() == 4) {
+
+            // Ajuste de anchos
+            jTable1.getColumnModel().getColumn(0).setPreferredWidth(45);
+            jTable1.getColumnModel().getColumn(1).setPreferredWidth(220);
+            jTable1.getColumnModel().getColumn(2).setPreferredWidth(120);
+            jTable1.getColumnModel().getColumn(3).setPreferredWidth(130);
+
+            // Alineación al centro (Instanciado una sola vez para optimizar memoria)
+            DefaultTableCellRenderer centro = new DefaultTableCellRenderer();
+            centro.setHorizontalAlignment(JLabel.CENTER);
+
+            jTable1.getColumnModel().getColumn(0).setCellRenderer(centro); // Columna #
+            jTable1.getColumnModel().getColumn(2).setCellRenderer(centro); // Columna DNI
+        }
+    }
+
     private void limpiarFormularioTriaje() {
         // 1. Limpiamos los datos personales del paciente
         txtIDPaciente.setText("");
@@ -60,6 +140,7 @@ public class Triaje extends javax.swing.JFrame {
     public Triaje() {
         initComponents();
         cargarTabla();
+        personalizarTabla();
         subjPanelMonitor.setOpaque(false);
         subJPanelDatos.setOpaque(false);
         subjPanelRegistroSigno.setOpaque(false);
@@ -103,12 +184,15 @@ public class Triaje extends javax.swing.JFrame {
         btnSiguientePaciente = new javax.swing.JButton();
         jPanelLogo = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
+        jLabel17 = new javax.swing.JLabel();
         jPanelMonitoreo = new javax.swing.JPanel();
         subjPanelMonitor = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
+        subPanelRefresh = new javax.swing.JPanel();
+        btnRefrescar = new javax.swing.JButton();
+        subPanelTable = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
-        btnRefrescar = new javax.swing.JButton();
         jPanelRegistroSignos = new javax.swing.JPanel();
         subjPanelRegistroSigno = new javax.swing.JPanel();
         jLabel9 = new javax.swing.JLabel();
@@ -141,6 +225,7 @@ public class Triaje extends javax.swing.JFrame {
 
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(7, 83, 206));
+        jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/usuario_azul.png"))); // NOI18N
         jLabel2.setText("DATOS DEL PACIENTE");
 
         javax.swing.GroupLayout subJPanelDatosLayout = new javax.swing.GroupLayout(subJPanelDatos);
@@ -148,8 +233,8 @@ public class Triaje extends javax.swing.JFrame {
         subJPanelDatosLayout.setHorizontalGroup(
             subJPanelDatosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, subJPanelDatosLayout.createSequentialGroup()
-                .addGap(0, 0, Short.MAX_VALUE)
-                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 366, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(0, 15, Short.MAX_VALUE)
+                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 409, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         subJPanelDatosLayout.setVerticalGroup(
             subJPanelDatosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -256,6 +341,7 @@ public class Triaje extends javax.swing.JFrame {
         btnSiguientePaciente.setBackground(new java.awt.Color(0, 102, 204));
         btnSiguientePaciente.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnSiguientePaciente.setForeground(new java.awt.Color(255, 255, 255));
+        btnSiguientePaciente.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/flecha_derecha_blanco_32.png"))); // NOI18N
         btnSiguientePaciente.setText("LLAMAR SIGUIENTE PACIENTE");
         btnSiguientePaciente.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -269,21 +355,26 @@ public class Triaje extends javax.swing.JFrame {
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel1.setText("TRIAJE DE PACIENTES");
 
+        jLabel17.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel17.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/estetoscopio.png"))); // NOI18N
+
         javax.swing.GroupLayout jPanelLogoLayout = new javax.swing.GroupLayout(jPanelLogo);
         jPanelLogo.setLayout(jPanelLogoLayout);
         jPanelLogoLayout.setHorizontalGroup(
             jPanelLogoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanelLogoLayout.createSequentialGroup()
-                .addGap(64, 64, 64)
-                .addComponent(jLabel1)
-                .addContainerGap(583, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanelLogoLayout.createSequentialGroup()
+                .addGap(12, 12, 12)
+                .addComponent(jLabel17, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 737, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         jPanelLogoLayout.setVerticalGroup(
             jPanelLogoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanelLogoLayout.createSequentialGroup()
-                .addGap(21, 21, 21)
-                .addComponent(jLabel1)
-                .addContainerGap(21, Short.MAX_VALUE))
+                .addGroup(jPanelLogoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                    .addComponent(jLabel17, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 67, Short.MAX_VALUE)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
         );
 
         jPanelMonitoreo.setBackground(new java.awt.Color(252, 252, 253));
@@ -292,6 +383,7 @@ public class Triaje extends javax.swing.JFrame {
 
         jLabel8.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         jLabel8.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/groups_blanco.png"))); // NOI18N
         jLabel8.setText("PANEL DE MONITOREO (COLA ESPERA PARA TRIAJE)");
 
         javax.swing.GroupLayout subjPanelMonitorLayout = new javax.swing.GroupLayout(subjPanelMonitor);
@@ -301,7 +393,7 @@ public class Triaje extends javax.swing.JFrame {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, subjPanelMonitorLayout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jLabel8)
-                .addGap(31, 31, 31))
+                .addGap(19, 19, 19))
         );
         subjPanelMonitorLayout.setVerticalGroup(
             subjPanelMonitorLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -311,6 +403,32 @@ public class Triaje extends javax.swing.JFrame {
                 .addContainerGap(15, Short.MAX_VALUE))
         );
 
+        subPanelRefresh.setBackground(new java.awt.Color(252, 252, 253));
+
+        btnRefrescar.setBackground(new java.awt.Color(233, 241, 252));
+        btnRefrescar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/refresh_blue.png"))); // NOI18N
+        btnRefrescar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefrescarActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout subPanelRefreshLayout = new javax.swing.GroupLayout(subPanelRefresh);
+        subPanelRefresh.setLayout(subPanelRefreshLayout);
+        subPanelRefreshLayout.setHorizontalGroup(
+            subPanelRefreshLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, subPanelRefreshLayout.createSequentialGroup()
+                .addGap(0, 293, Short.MAX_VALUE)
+                .addComponent(btnRefrescar, javax.swing.GroupLayout.PREFERRED_SIZE, 63, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+        subPanelRefreshLayout.setVerticalGroup(
+            subPanelRefreshLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(btnRefrescar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+
+        subPanelTable.setBackground(new java.awt.Color(252, 252, 253));
+
+        jTable1.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
@@ -334,36 +452,46 @@ public class Triaje extends javax.swing.JFrame {
         });
         jScrollPane1.setViewportView(jTable1);
 
-        btnRefrescar.setText("REFRESCAR");
-        btnRefrescar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnRefrescarActionPerformed(evt);
-            }
-        });
+        javax.swing.GroupLayout subPanelTableLayout = new javax.swing.GroupLayout(subPanelTable);
+        subPanelTable.setLayout(subPanelTableLayout);
+        subPanelTableLayout.setHorizontalGroup(
+            subPanelTableLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, subPanelTableLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+        subPanelTableLayout.setVerticalGroup(
+            subPanelTableLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(subPanelTableLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 413, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
 
         javax.swing.GroupLayout jPanelMonitoreoLayout = new javax.swing.GroupLayout(jPanelMonitoreo);
         jPanelMonitoreo.setLayout(jPanelMonitoreoLayout);
         jPanelMonitoreoLayout.setHorizontalGroup(
             jPanelMonitoreoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(subjPanelMonitor, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(jPanelMonitoreoLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanelMonitoreoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanelMonitoreoLayout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnRefrescar)))
-                .addContainerGap())
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanelMonitoreoLayout.createSequentialGroup()
+                .addGap(10, 10, 10)
+                .addComponent(subPanelTable, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(14, 14, 14))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanelMonitoreoLayout.createSequentialGroup()
+                .addContainerGap(16, Short.MAX_VALUE)
+                .addComponent(subPanelRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(22, 22, 22))
         );
         jPanelMonitoreoLayout.setVerticalGroup(
             jPanelMonitoreoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanelMonitoreoLayout.createSequentialGroup()
                 .addComponent(subjPanelMonitor, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 406, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(subPanelTable, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnRefrescar)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(subPanelRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(40, Short.MAX_VALUE))
         );
 
         jPanelRegistroSignos.setBackground(new java.awt.Color(252, 252, 253));
@@ -373,6 +501,7 @@ public class Triaje extends javax.swing.JFrame {
 
         jLabel9.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         jLabel9.setForeground(new java.awt.Color(34, 107, 68));
+        jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagenes/heart_verde.png"))); // NOI18N
         jLabel9.setText("REGISTRO DE SIGNOS VITALES");
 
         javax.swing.GroupLayout subjPanelRegistroSignoLayout = new javax.swing.GroupLayout(subjPanelRegistroSigno);
@@ -381,7 +510,7 @@ public class Triaje extends javax.swing.JFrame {
             subjPanelRegistroSignoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, subjPanelRegistroSignoLayout.createSequentialGroup()
                 .addGap(0, 0, Short.MAX_VALUE)
-                .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 358, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 409, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         subjPanelRegistroSignoLayout.setVerticalGroup(
             subjPanelRegistroSignoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -477,8 +606,8 @@ public class Triaje extends javax.swing.JFrame {
                     .addComponent(txtPresionArterial, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(txtSaturacion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnRegistrarSignos)
-                .addContainerGap(8, Short.MAX_VALUE))
+                .addComponent(btnRegistrarSignos, javax.swing.GroupLayout.DEFAULT_SIZE, 36, Short.MAX_VALUE)
+                .addContainerGap())
         );
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
@@ -488,15 +617,15 @@ public class Triaje extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(29, 29, 29)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jPanelLogo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jPanelLogo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jPanelDatosPaciente, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jPanelRegistroSignos, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btnSiguientePaciente, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jPanelMonitoreo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                .addContainerGap(16, Short.MAX_VALUE))
+                            .addComponent(jPanelDatosPaciente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jPanelRegistroSignos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnSiguientePaciente, javax.swing.GroupLayout.PREFERRED_SIZE, 424, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(10, 10, 10)
+                        .addComponent(jPanelMonitoreo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(26, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -504,14 +633,14 @@ public class Triaje extends javax.swing.JFrame {
                 .addGap(12, 12, 12)
                 .addComponent(jPanelLogo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(20, 20, 20)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jPanelDatosPaciente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jPanelRegistroSignos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnSiguientePaciente, javax.swing.GroupLayout.PREFERRED_SIZE, 61, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jPanelMonitoreo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(jPanelMonitoreo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
@@ -668,6 +797,7 @@ public class Triaje extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel14;
     private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
+    private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
@@ -684,6 +814,8 @@ public class Triaje extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable jTable1;
     private javax.swing.JPanel subJPanelDatos;
+    private javax.swing.JPanel subPanelRefresh;
+    private javax.swing.JPanel subPanelTable;
     private javax.swing.JPanel subjPanelMonitor;
     private javax.swing.JPanel subjPanelRegistroSigno;
     private javax.swing.JTextField txtApellido;

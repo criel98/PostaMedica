@@ -10,6 +10,7 @@ import Package_Clases.DatosPacienteCSV;
 import Package_Clases.Paciente;
 import Package_Clases.GestorColas;
 import javax.print.attribute.standard.PrinterMessageFromOperator;
+import Package_Clases.GeneradorTicketPDF;
 
 public class Admisiones extends javax.swing.JFrame {
 
@@ -144,6 +145,10 @@ public class Admisiones extends javax.swing.JFrame {
                 cboTipoDocumento.requestFocus();
                 return false;
             }
+            if (txtNumeroDocumento.getText().trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Debe rellenar el número de Documento es obligatorio.", "Validación", JOptionPane.WARNING_MESSAGE);
+                return false;
+            }
 
             if (txtApellidoMaterno.getText().trim().isEmpty()) {
                 JOptionPane.showMessageDialog(this, "El Apellido Materno es obligatorio.", "Validación", JOptionPane.WARNING_MESSAGE);
@@ -176,6 +181,9 @@ public class Admisiones extends javax.swing.JFrame {
     public Admisiones() {
 
         initComponents();
+      jPanel1.setMinimumSize(jPanel1.getPreferredSize());
+        jPanel2.setMinimumSize(jPanel2.getPreferredSize());
+        jScrollPane1.setMinimumSize(jScrollPane1.getPreferredSize());
         disableBox();
         cargar_datos_formulario();
 
@@ -576,14 +584,12 @@ public class Admisiones extends javax.swing.JFrame {
                             .addComponent(jScrollPane1)
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel9)
                                     .addGroup(jPanel1Layout.createSequentialGroup()
-                                        .addComponent(jLabel9)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 88, Short.MAX_VALUE))
-                                    .addGroup(jPanel1Layout.createSequentialGroup()
-                                        .addComponent(btnRegistrar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(btnLimpiar, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                                        .addComponent(btnRegistrar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGap(44, 44, 44)
+                                        .addComponent(btnLimpiar, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 26, Short.MAX_VALUE)
                                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addGroup(jPanel1Layout.createSequentialGroup()
                                         .addComponent(btnEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -644,39 +650,104 @@ public class Admisiones extends javax.swing.JFrame {
     private void btnColaTriajeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnColaTriajeActionPerformed
         int filaSeleccionada = tblPacientes.getSelectedRow();
         if (filaSeleccionada == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un paciente de la lista.", "Atención", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Seleccione un paciente.", "Atención", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        int idSeleccionado = Integer.parseInt(tblPacientes.getValueAt(filaSeleccionada, 0).toString());
-        Paciente p = gestor.buscarPorId(idSeleccionado);
+        try {
+            int idSeleccionado = Integer.parseInt(tblPacientes.getValueAt(filaSeleccionada, 0).toString());
+            Paciente p = gestor.buscarPorId(idSeleccionado);
 
-        if (p != null) {
-            // --- AQUÍ LANZAMOS EL DIÁLOGO DE SELECCIÓN ---
-            String[] opciones = {"Atención Regular", "Emergencia"};
-            int seleccion = JOptionPane.showOptionDialog(this,
-                    "¿Cómo desea derivar al paciente " + p.getNombre() + "?",
-                    "Selección de Prioridad",
-                    JOptionPane.DEFAULT_OPTION,
-                    JOptionPane.QUESTION_MESSAGE,
-                    null,
-                    opciones,
-                    opciones[0]);
+            if (p != null) {
+                String[] opciones = {"Atención Regular", "Emergencia"};
+                int seleccion = JOptionPane.showOptionDialog(this, "¿Derivar a " + p.getNombre() + "?",
+                        "Prioridad", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, opciones, opciones[0]);
 
-            // Manejo de la selección del usuario
-            if (seleccion == 0) { // Atención Regular
-                p.setTipoPaciente("Regular");
-                GestorColas.getInstancia().encolarTriaje(p);
-                JOptionPane.showMessageDialog(this, "Paciente enviado a la cola de TRIAJE regular.");
-            } else if (seleccion == 1) { // Emergencia
-                p.setTipoPaciente("Emergencia");
-                GestorColas.getInstancia().encolarConsultorio(p);
-                JOptionPane.showMessageDialog(this, "Paciente enviado directamente a EMERGENCIA.");
+                // Regular - Triaje
+                if (seleccion == 0) {
+                    String miTicket = GestorColas.getInstancia().encolarTriaje(p);
+                    int pos = GestorColas.getInstancia().getColaTriaje().size();
+                    int tiempoEspera = pos * 10; // 10 minutos por paciente
+
+                    Object[] opImpr = {"Imprimir Ticket", "Aceptar"};
+                    int opElegida = JOptionPane.showOptionDialog(this,
+                            "Ticket: " + miTicket + "\nPosición: " + pos + "\nTiempo estimado: " + tiempoEspera + " min",
+                            "Ticket Emitido", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opImpr, opImpr[1]);
+
+                    if (opElegida == 0) {
+                        String ruta = Package_Clases.GeneradorTicketPDF.generarPDF(
+                                miTicket, p, "Triaje", "Enfermería", pos, tiempoEspera, pos);
+
+                        if (ruta != null && !ruta.isEmpty()) {
+                            try {
+                                java.awt.Desktop.getDesktop().open(new java.io.File(ruta));
+                            } catch (java.io.IOException ex) {
+                                JOptionPane.showMessageDialog(this,
+                                        "No se pudo abrir el PDF:\n" + ex.getMessage(),
+                                        "Error", JOptionPane.ERROR_MESSAGE);
+                            }
+                        } else {
+                            JOptionPane.showMessageDialog(this,
+                                    "No se pudo generar el ticket PDF.",
+                                    "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+
+                    // Emergencia - Consultorio
+                } else if (seleccion == 1) {
+                    String miTicket = GestorColas.getInstancia().encolarConsultorioEmergencia(p);
+                    int posCN = GestorColas.getInstancia().getColaEmergencia().size();
+                    int tiempoEspera = posCN * 10; // 10 minutos por paciente
+
+                    Object[] opImpr = {"Imprimir Ticket", "Aceptar"};
+                    int opElegida = JOptionPane.showOptionDialog(this,
+                            "Ticket: " + miTicket + "\nPosición: " + posCN + "\nTiempo estimado: " + tiempoEspera + " min",
+                            "Ticket Emitido", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opImpr, opImpr[1]);
+
+                    if (opElegida == 0) {
+                        String ruta = Package_Clases.GeneradorTicketPDF.generarPDF(
+                                miTicket, p, "Consultorio", "Médico", posCN, tiempoEspera, posCN);
+
+                        if (ruta != null && !ruta.isEmpty()) {
+                            try {
+                                java.awt.Desktop.getDesktop().open(new java.io.File(ruta));
+                            } catch (java.io.IOException ex) {
+                                JOptionPane.showMessageDialog(this,
+                                        "No se pudo abrir el PDF:\n" + ex.getMessage(),
+                                        "Error", JOptionPane.ERROR_MESSAGE);
+                            }
+                        } else {
+                            JOptionPane.showMessageDialog(this,
+                                    "No se pudo generar el ticket PDF.",
+                                    "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+
+                    JOptionPane.showMessageDialog(this,
+                            "Derivado a consultorio médico por EMERGENCIA.\nTicket: " + miTicket,
+                            "Emergencia", JOptionPane.WARNING_MESSAGE);
+                }
+
+                limpiarCampos();
+                cargarTablaDesdeGestor();
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "No se encontró el paciente seleccionado.",
+                        "Error", JOptionPane.ERROR_MESSAGE);
             }
 
-            limpiarCampos();
-            cargarTablaDesdeGestor();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Error al procesar el ID del paciente:\n" + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this,
+                    "Error inesperado:\n" + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
         }
+
     }//GEN-LAST:event_btnColaTriajeActionPerformed
 
     private void btnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarActionPerformed
@@ -686,67 +757,249 @@ public class Admisiones extends javax.swing.JFrame {
         }
 
         // 2. Extracción de datos principales
-        String numDoc = txtNumeroDocumento.getText().trim();
         String tipoAtencion = cboEmergencia.getSelectedItem().toString();
+
+        // =========================================================
+        // DETERMINAR SI ES EMERGENCIA PARA TRATAR LOS CAMPOS
+        // =========================================================
+        boolean esEmergencia = tipoAtencion.equalsIgnoreCase("Emergencia");
+
+        // Si es EMERGENCIA, usamos valores predeterminados para documentos
+        String tipoDoc = "";
+        String numDoc = "";
+
+        if (esEmergencia) {
+            // Para emergencia, asignamos valores genéricos
+            // El usuario no puede ver los campos, pero necesitamos valores para guardar
+            tipoDoc = "NO_REGISTRA"; // Valor por defecto
+            numDoc = "EMG-" + System.currentTimeMillis(); // Identificador único
+        } else {
+            // Para atención regular, tomamos los valores de los campos visibles
+            tipoDoc = (cboTipoDocumento.getSelectedIndex() == 0) ? "" : cboTipoDocumento.getSelectedItem().toString();
+            numDoc = txtNumeroDocumento.getText().trim();
+        }
 
         // =========================================================
         // LÓGICA INTELIGENTE: ¿ES PACIENTE NUEVO O CONTINUADOR?
         // =========================================================
-        Paciente pacienteExistente = gestor.Buscar(numDoc);
+        Paciente pacienteExistente = null;
+
+        // Solo buscar si no es emergencia o si es emergencia pero tiene número de documento
+        if (!esEmergencia && !numDoc.isEmpty()) {
+            pacienteExistente = gestor.Buscar(numDoc);
+            this.txtBuscar.setText(numDoc);
+        } else if (esEmergencia) {
+            // Para emergencia, buscamos por nombre y apellido (puede haber duplicados, pero es lo que hay)
+            String nombreCompleto = txtNombre.getText().toUpperCase().trim() + " "
+                    + txtApellidoPaterno.getText().toUpperCase().trim();
+            // Buscar por nombre en lugar de DNI para emergencias
+            // (Implementar método adicional en gestor si es necesario)
+            // Por ahora, asumimos que es nuevo
+            pacienteExistente = null;
+        }
 
         if (pacienteExistente != null) {
             // ---- CASO A: PACIENTE CONTINUADOR ----
-            // Ya existe en el CSV. Solo actualizamos por qué vino hoy (Emergencia/Normal)
             pacienteExistente.setTipoPaciente(tipoAtencion);
 
-            // Enrutamiento directo a colas (SIN guardar duplicados en el CSV)
-            if (tipoAtencion.equalsIgnoreCase("Emergencia")) {
-                GestorColas.getInstancia().encolarConsultorio(pacienteExistente);
-                JOptionPane.showMessageDialog(this, "Paciente Continuador (" + pacienteExistente.getNombre() + "). ¡DERIVADO A EMERGENCIA!");
+            if (esEmergencia) {
+                String ticket = GestorColas.getInstancia().encolarConsultorioEmergencia(pacienteExistente);
+                int posCN = GestorColas.getInstancia().getColaEmergencia().size();
+                int tiempoEspera = posCN * 10;
+
+                Object[] opImpr = {"Imprimir Ticket", "Aceptar"};
+                int opElegida = JOptionPane.showOptionDialog(
+                        this,
+                        "Paciente: " + pacienteExistente.getNombre() + "\n"
+                        + "Ticket: " + ticket + "\n"
+                        + "Posición: " + posCN + "\n"
+                        + "Tiempo estimado: " + tiempoEspera + " min",
+                        "Ticket de Emergencia",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.INFORMATION_MESSAGE,
+                        null,
+                        opImpr,
+                        opImpr[1]
+                );
+
+                if (opElegida == 0) {
+                    String ruta = GeneradorTicketPDF.generarPDF(
+                            ticket,
+                            pacienteExistente,
+                            "Consultorio",
+                            "Médico",
+                            posCN,
+                            tiempoEspera,
+                            posCN
+                    );
+
+                    if (ruta != null && !ruta.isEmpty()) {
+                        try {
+                            java.awt.Desktop.getDesktop().open(new java.io.File(ruta));
+                        } catch (java.io.IOException ex) {
+                            JOptionPane.showMessageDialog(this,
+                                    "No se pudo abrir el PDF:\n" + ex.getMessage(),
+                                    "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+                }
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Paciente " + pacienteExistente.getNombre()
+                        + " derivado a EMERGENCIA.\nTicket: " + ticket,
+                        "Emergencia",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
             } else {
-                GestorColas.getInstancia().encolarTriaje(pacienteExistente);
-                JOptionPane.showMessageDialog(this, "Paciente Continuador (" + pacienteExistente.getNombre() + "). Enviado a Triaje.");
+                JOptionPane.showMessageDialog(rootPane, "El paciente existe no se puede volver a registrar");
             }
 
         } else {
             // ---- CASO B: PACIENTE TOTALMENTE NUEVO ----
             String nombre = txtNombre.getText().toUpperCase().trim();
             String apPaterno = txtApellidoPaterno.getText().toUpperCase().trim();
-            String apMaterno = txtApellidoMaterno.getText().toUpperCase().trim();
-            String fechaNac = txtFechaNacim.getText().trim();
+            String apMaterno = "";
+            String fechaNac = "";
             String genero = (cboGenero.getSelectedIndex() == 0) ? "No especifica" : cboGenero.getSelectedItem().toString();
-            String tipoDoc = (cboTipoDocumento.getSelectedIndex() == 0) ? "" : cboTipoDocumento.getSelectedItem().toString();
+            int numeroTelefono = 0;
 
-            int numero = 0;
-            try {
-                numero = Integer.parseInt(txtTelefono.getText().trim());
-            } catch (NumberFormatException e) {
-                numero = 0;
+            // Solo si NO es emergencia, tomamos estos campos
+            if (!esEmergencia) {
+                apMaterno = txtApellidoMaterno.getText().toUpperCase().trim();
+                fechaNac = txtFechaNacim.getText().trim();
+                try {
+                    numeroTelefono = Integer.parseInt(txtTelefono.getText().trim());
+                } catch (NumberFormatException e) {
+                    numeroTelefono = 0;
+                }
+            } else {
+                // Para emergencia, asignamos valores por defecto
+                apMaterno = txtApellidoMaterno.getText().toUpperCase().trim();
+                fechaNac = "01/01/2000"; // Fecha por defecto
+                numeroTelefono = 999999999;
             }
 
             int idGenerado = (int) (System.currentTimeMillis() % 100000);
 
             // Creación del objeto y Persistencia
-            Package_Clases.Paciente nuevoPaciente = new Package_Clases.Paciente(
-                    idGenerado, nombre, apPaterno, apMaterno, fechaNac, genero, tipoDoc, numDoc, numero, tipoAtencion
+            Paciente nuevoPaciente = new Paciente(
+                    idGenerado,
+                    nombre,
+                    apPaterno,
+                    apMaterno,
+                    fechaNac,
+                    genero,
+                    tipoDoc,
+                    numDoc,
+                    numeroTelefono,
+                    tipoAtencion
             );
 
-            gestor.Guardar(nuevoPaciente); // SOLO guardamos si es verdaderamente nuevo
+            //SÍ se guarda en el CSV
+            gestor.Guardar(nuevoPaciente);
 
             // Enrutamiento a colas
-            if (tipoAtencion.equalsIgnoreCase("Emergencia")) {
-                GestorColas.getInstancia().encolarConsultorio(nuevoPaciente);
-                JOptionPane.showMessageDialog(this, "Paciente NUEVO registrado. ¡DERIVADO A EMERGENCIA!");
+            if (esEmergencia) {
+                String ticket = GestorColas.getInstancia().encolarConsultorioEmergencia(nuevoPaciente);
+                int posCN = GestorColas.getInstancia().getColaEmergencia().size();
+                int tiempoEspera = posCN * 10;
+
+                Object[] opImpr = {"Imprimir Ticket", "Aceptar"};
+                int opElegida = JOptionPane.showOptionDialog(
+                        this,
+                        "Ticket: " + ticket + "\nPosición: " + posCN + "\nTiempo estimado: " + tiempoEspera + " min",
+                        "Ticket de Emergencia",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.INFORMATION_MESSAGE,
+                        null,
+                        opImpr,
+                        opImpr[1]
+                );
+
+                if (opElegida == 0) {
+                    String ruta = GeneradorTicketPDF.generarPDF(
+                            ticket,
+                            nuevoPaciente,
+                            "Consultorio",
+                            "Médico",
+                            posCN,
+                            tiempoEspera,
+                            posCN
+                    );
+
+                    if (ruta != null && !ruta.isEmpty()) {
+                        try {
+                            java.awt.Desktop.getDesktop().open(new java.io.File(ruta));
+                        } catch (java.io.IOException ex) {
+                            JOptionPane.showMessageDialog(this,
+                                    "No se pudo abrir el PDF:\n" + ex.getMessage(),
+                                    "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+                }
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Paciente NUEVO registrado.\n¡DERIVADO A EMERGENCIA!\nTicket: " + ticket,
+                        "Emergencia",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
             } else {
-                GestorColas.getInstancia().encolarTriaje(nuevoPaciente);
-                JOptionPane.showMessageDialog(this, "Paciente NUEVO registrado y enviado a Triaje.");
+                String ticket = GestorColas.getInstancia().encolarTriaje(nuevoPaciente);
+                int pos = GestorColas.getInstancia().getColaTriaje().size();
+                int tiempoEspera = pos * 10;
+
+                Object[] opImpr = {"Imprimir Ticket", "Aceptar"};
+                int opElegida = JOptionPane.showOptionDialog(
+                        this,
+                        "Ticket: " + ticket + "\nPosición: " + pos + "\nTiempo estimado: " + tiempoEspera + " min",
+                        "Ticket Emitido",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.INFORMATION_MESSAGE,
+                        null,
+                        opImpr,
+                        opImpr[1]
+                );
+
+                if (opElegida == 0) {
+                    String ruta = GeneradorTicketPDF.generarPDF(
+                            ticket,
+                            nuevoPaciente,
+                            "Triaje",
+                            "Enfermería",
+                            pos,
+                            tiempoEspera,
+                            pos
+                    );
+
+                    if (ruta != null && !ruta.isEmpty()) {
+                        try {
+                            java.awt.Desktop.getDesktop().open(new java.io.File(ruta));
+                        } catch (java.io.IOException ex) {
+                            JOptionPane.showMessageDialog(this,
+                                    "No se pudo abrir el PDF:\n" + ex.getMessage(),
+                                    "Error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+                }
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Paciente NUEVO registrado y enviado a Triaje.\nTicket: " + ticket,
+                        "Triaje",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
             }
         }
 
         // 3. Limpiamos la interfaz para el siguiente paciente
         limpiarCampos();
         cargarTablaDesdeGestor();
-
+        this.getContentPane().revalidate();
+        this.getContentPane().repaint();
     }//GEN-LAST:event_btnRegistrarActionPerformed
 
     private void txtFechaNacimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtFechaNacimActionPerformed
@@ -839,6 +1092,7 @@ public class Admisiones extends javax.swing.JFrame {
 
         if (exito) {
             JOptionPane.showMessageDialog(this, "Los datos del paciente han sido actualizados correctamente.", "Actualización Exitosa", JOptionPane.INFORMATION_MESSAGE);
+
             limpiarCampos();
             cargarTablaDesdeGestor(); // Refrescamos la tabla para ver los cambios
         } else {
@@ -865,14 +1119,20 @@ public class Admisiones extends javax.swing.JFrame {
             // ¡MAGIA! Llamamos al método sobrecargado pasándole el paciente
             cargarTablaDesdeGestor(pacienteEncontrado);
 
-            JOptionPane.showMessageDialog(this, "Paciente encontrado: " + pacienteEncontrado.getNombre());
+            JOptionPane.showMessageDialog(this, "Paciente encontrado: " + pacienteEncontrado.getNombre() + " Tiene el codigo: " + pacienteEncontrado.getIdPaciente());
 
         } else {
             JOptionPane.showMessageDialog(this, "Paciente no registrado. Puede proceder a registrarlo como nuevo.");
 
+            limpiarCampos();
+            txtNumeroDocumento.setText(txtBuscar.getText());
+            txtBuscar.setText("");
             // Si no lo encuentra, volvemos a cargar a TODOS (usando el método original sin parámetros)
             cargarTablaDesdeGestor();
+            
         }
+         this.getContentPane().revalidate();
+        this.getContentPane().repaint();
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void tblPacientesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblPacientesMouseClicked
