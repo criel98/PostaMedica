@@ -15,7 +15,7 @@ import javax.swing.BorderFactory;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.JLabel;
 
-public class Triaje extends javax.swing.JFrame {
+public class Triaje extends javax.swing.JInternalFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Triaje.class.getName());
     DatosPacienteCSV gestorDB = new DatosPacienteCSV();
@@ -29,18 +29,27 @@ public class Triaje extends javax.swing.JFrame {
         // 2. Limpiamos la tabla por si ya tenía datos antiguos (evita duplicados)
         modelo.setRowCount(0);
 
-        // 3. Obtenemos la cola actual desde el Gestor (Patrón Singleton)
-        java.util.Queue<Package_Clases.Paciente> colaEspera = Package_Clases.GestorColas.getInstancia().getColaTriaje();
+        // 3. Obtenemos la cola actual desde el Gestor
+        java.util.Queue<Package_Clases.Paciente> colaEsperaLocal = Package_Clases.GestorColas.getInstancia().getColaTriaje();
+
+        // --- NUEVO: CONTADOR PARA LA COLUMNA "#" ---
+        int numeroOrden = 1; 
 
         // 4. Recorremos la cola paciente por paciente
-        for (Package_Clases.Paciente p : colaEspera) {
-            // 5. Agregamos una nueva fila por cada paciente encontrado
-            // Nota: Cambia getNombre(), getNumeroDocumento(), etc., por el nombre exacto de los métodos en tu clase Paciente
+        for (Package_Clases.Paciente p : colaEsperaLocal) {
+            
+    
+            
+            // 5. Agregamos la fila con los 4 datos exactos para tus 4 columnas
             modelo.addRow(new Object[]{
-                p.getNombre(),
-                p.getNumeroDocumento(),
-                p.getTipoPaciente() // O p.getAtencion(), dependiendo de cómo se llame en tu clase
+                numeroOrden,                                   // Columna 0: El "#" (1, 2, 3...)
+                p.getNombre(),  // Columna 1: Nombre 
+                p.getNumeroDocumento(),                     
+                p.getTipoPaciente()                             
             });
+            
+            // Aumentamos el contador para el siguiente paciente
+            numeroOrden++; 
         }
     }
 
@@ -106,7 +115,7 @@ public class Triaje extends javax.swing.JFrame {
 
             // Ajuste de anchos
             jTable1.getColumnModel().getColumn(0).setPreferredWidth(45);
-            jTable1.getColumnModel().getColumn(1).setPreferredWidth(220);
+            jTable1.getColumnModel().getColumn(1).setPreferredWidth(110);
             jTable1.getColumnModel().getColumn(2).setPreferredWidth(120);
             jTable1.getColumnModel().getColumn(3).setPreferredWidth(130);
 
@@ -115,7 +124,9 @@ public class Triaje extends javax.swing.JFrame {
             centro.setHorizontalAlignment(JLabel.CENTER);
 
             jTable1.getColumnModel().getColumn(0).setCellRenderer(centro); // Columna #
+            jTable1.getColumnModel().getColumn(1).setCellRenderer(centro); // Columna Nombre
             jTable1.getColumnModel().getColumn(2).setCellRenderer(centro); // Columna DNI
+            jTable1.getColumnModel().getColumn(3).setCellRenderer(centro); // Columna DNI
         }
     }
 
@@ -434,11 +445,11 @@ public class Triaje extends javax.swing.JFrame {
 
             },
             new String [] {
-                "Nombre", "DNI", "Atencion"
+                "#", "Nombre", "N° Documento", "Atencion"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false
+                false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {

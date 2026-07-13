@@ -12,7 +12,7 @@ import Package_Clases.GestorColas;
 import javax.print.attribute.standard.PrinterMessageFromOperator;
 import Package_Clases.GeneradorTicketPDF;
 
-public class Admisiones extends javax.swing.JFrame {
+public class Admisiones extends javax.swing.JInternalFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Admisiones.class.getName());
     DatosPacienteCSV gestor = new Package_Clases.DatosPacienteCSV();
